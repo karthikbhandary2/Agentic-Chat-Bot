@@ -1,3 +1,5 @@
+import os
+
 import streamlit as st
 
 from src.langgraph.graph.graph_builder import GraphBuilder
@@ -28,6 +30,14 @@ def load_langgraph_agenticai_app():
             if not usecase:
                 st.error("Error: No use case selected.")
                 return
+            if usecase == "Chatbot with Tool":
+                tavily_api_key = user_input.get("TAVILY_API_KEY") or os.environ.get(
+                    "TAVILY_API_KEY"
+                )
+                if not tavily_api_key:
+                    st.error("Error: Please enter your Tavily API key.")
+                    return
+                os.environ["TAVILY_API_KEY"] = tavily_api_key
             graph_builder = GraphBuilder(model)
             try:
                 graph = graph_builder.setup_graph(usecase)
