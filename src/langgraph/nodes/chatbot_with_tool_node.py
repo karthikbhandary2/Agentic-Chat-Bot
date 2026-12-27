@@ -1,5 +1,6 @@
 from src.langgraph.state.state import State
 
+
 class ChatbotWithToolNode:
     """
     Chatbot with tool integration logic implementation
@@ -7,7 +8,7 @@ class ChatbotWithToolNode:
 
     def __init__(self, model):
         self.llm = model
-    
+
     def process(self, state: State) -> dict:
         """
         Process the input state and generate a chatbot response
@@ -17,7 +18,7 @@ class ChatbotWithToolNode:
 
         tools_response = f"Tools integration for: '{user_input}'"
         return {"messages": [llm_response, tools_response]}
-    
+
     def create_chatbot(self, tools):
         """
         Return a chatbot node function
@@ -29,4 +30,5 @@ class ChatbotWithToolNode:
             Chatbot logic for processing the input state and returning a response
             """
             return {"messages": [llm_with_tools.invoke(state["messages"])]}
+
         return chatbot_node

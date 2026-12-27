@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, NotRequired
 
 from typing_extensions import List, TypedDict
 
@@ -11,3 +11,6 @@ class State(TypedDict):
     """
 
     messages: Annotated[List, add_messages]
+    news_data: NotRequired[list]
+    summary: NotRequired[str]
+    filename: NotRequired[str]

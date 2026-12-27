@@ -1,9 +1,10 @@
 from langgraph.graph import END, START, StateGraph
+from langgraph.prebuilt import ToolNode, tools_condition
+from src.langgraph.nodes.ai_news_node import AINewsNode
 from src.langgraph.nodes.basic_chatbot_node import BasicChatbotNode
 from src.langgraph.nodes.chatbot_with_tool_node import ChatbotWithToolNode
 from src.langgraph.state.state import State
 from src.langgraph.tools.search_tool import create_tool_node, get_tools
-from langgraph.prebuilt import tools_condition, ToolNode
 
 
 class GraphBuilder:
@@ -34,6 +35,23 @@ class GraphBuilder:
         self.graph_builder.add_edge("tools", "chatbot_with_tool")
         self.graph_builder.add_edge("chatbot_with_tool", END)
 
+    def ai_news_build_graph(self):
+
+        ai_news_node = AINewsNode(self.llm)
+        fetch_news_node = ai_news_node.fetch_news
+        summarize_news_node = ai_news_node.summarize_news
+        save_results_node = ai_news_node.save_result
+        self.graph_builder.add_node("fetch_news", fetch_news_node)
+        self.graph_builder.add_node("summarize_news", summarize_news_node)
+        self.graph_builder.add_node("save_results", save_results_node)
+
+        self.graph_builder.set_entry_point(
+            "fetch_news"
+        )  # similar to adding edge from START to fetch_news
+        self.graph_builder.add_edge("fetch_news", "summarize_news")
+        self.graph_builder.add_edge("summarize_news", "save_results")
+        self.graph_builder.add_edge("save_results", END)
+
     def setup_graph(self, usecase: str):
         """
         Setup the graph based on the use case
@@ -42,6 +60,8 @@ class GraphBuilder:
             self.basic_chatbot_build_graph()
         elif usecase == "Chatbot with Tool":
             self.chatbot_with_web_build_graph()
+        elif usecase == "AI News":
+            self.ai_news_build_graph()
         else:
             raise ValueError(f"Invalid use case: {usecase}")
         return self.graph_builder.compile()
